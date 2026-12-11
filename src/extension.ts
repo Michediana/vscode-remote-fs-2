@@ -5,6 +5,7 @@ import { Connection, ConnectionStore, describeConnection } from './config';
 import { ConnectionManager } from './connectionManager';
 import { RemoteFileSystemProvider } from './fileSystemProvider';
 import logger from './logger';
+import { registerClaudeBridge } from './mcp/bridge';
 import { MirrorManager } from './mirror';
 import { SCHEMES, errorMessage } from './remote';
 import { ActivityStatus } from './ui/activityStatus';
@@ -61,16 +62,20 @@ export function activate(context: vscode.ExtensionContext) {
   context.subscriptions.push(store, manager, activity, provider, view, mirrors, activityStatus, {
     dispose: () => logger.dispose(),
   });
+  const registeredSchemes = new Set<string>();
   for (const scheme of SCHEMES) {
     try {
       context.subscriptions.push(
         vscode.workspace.registerFileSystemProvider(scheme, provider, { isCaseSensitive: true })
       );
+      registeredSchemes.add(scheme);
     } catch (err) {
       // another extension (typically liximomo.remotefs) owns the scheme: keep activating so the view still works
       logger.error(`Cannot register the ${scheme}:// file system: ${errorMessage(err)}`);
     }
   }
+
+  registerClaudeBridge(context, provider, registeredSchemes);
 
   async function pickConnection(
     node?: Node,

@@ -2,7 +2,7 @@
   "name": "remotefs-2",
   "displayName": "Remote FS 2",
   "description": "%description%",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "publisher": "michediana",
   "author": "Michele Diana",
   "license": "MIT",
@@ -70,6 +70,16 @@
       }
     ],
     "commands": [
+      {
+        "command": "remotefs.connectClaude",
+        "title": "%command.connectClaude%",
+        "category": "Remote FS 2"
+      },
+      {
+        "command": "remotefs.disconnectClaude",
+        "title": "%command.disconnectClaude%",
+        "category": "Remote FS 2"
+      },
       {
         "command": "remotefs.addFolderToWorkspace",
         "title": "%command.addFolderToWorkspace%",
@@ -543,7 +553,9 @@
     "typescript": "^5.9.0"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "basic-ftp": "^5.0.5",
-    "ssh2": "^1.16.0"
+    "ssh2": "^1.16.0",
+    "zod": "^3.25.76"
   }
 }

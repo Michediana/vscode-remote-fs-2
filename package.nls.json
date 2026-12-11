@@ -1,4 +1,6 @@
 {
+  "command.connectClaude": "Connect Claude Code to Workspace",
+  "command.disconnectClaude": "Disconnect Claude Code from Workspace",
   "description": "Work with files on SFTP/FTP servers as if they were local, with a connection manager UI.",
   "capabilities.untrusted": "Connections defined in workspace settings are ignored in untrusted workspaces.",
   "view.connections": "Connections",

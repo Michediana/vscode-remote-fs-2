@@ -1,4 +1,6 @@
 {
+  "command.connectClaude": "Conectar Claude Code al espacio de trabajo",
+  "command.disconnectClaude": "Desconectar Claude Code del espacio de trabajo",
   "description": "Trabaja con archivos de servidores SFTP/FTP como si fueran locales, con una interfaz para gestionar las conexiones.",
   "capabilities.untrusted": "Las conexiones definidas en la configuración del área de trabajo se ignoran en las áreas de trabajo que no son de confianza.",
   "view.connections": "Conexiones",

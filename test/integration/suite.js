@@ -87,6 +87,50 @@ test('recursive delete', async () => {
   assert.equal(fs.existsSync(path.join(root, 'www/dir')), false);
 });
 
+if (process.env.REMOTEFS_TEST_PROFILE) {
+  test('Claude MCP navigates and edits a mounted FTP workspace', async () => {
+    const { Client } = require('@modelcontextprotocol/sdk/client/index.js');
+    const { StdioClientTransport } = require('@modelcontextprotocol/sdk/client/stdio.js');
+    const exec = require('util').promisify(require('child_process').execFile);
+    const client = new Client({ name: 'integration', version: '1' });
+    await vscode.commands.executeCommand('remotefs.connectClaude');
+    try {
+      const storage = path.join(process.env.REMOTEFS_TEST_PROFILE, 'User/globalStorage/michediana.remotefs-2');
+      const registration = fs.readdirSync(storage).find(f => /^remotefs-.*\.json$/.test(f));
+      assert.ok(registration, 'bridge started');
+      const id = path.basename(registration, '.json');
+      const { stdout: info } = await exec('claude', ['mcp', 'get', id], { timeout: 30000 });
+      assert.match(info, /Status:.*Connected/i, 'Claude can initialize the registered MCP server');
+      await client.connect(new StdioClientTransport({
+        command: 'node', args: [path.join(storage, 'claude-relay.cjs'), path.join(storage, registration)],
+      }));
+      const call = (name, args) => client.callTool({ name, arguments: args });
+      const value = response => {
+        assert.ok(!response.isError, response.content[0].text);
+        return JSON.parse(response.content[0].text);
+      };
+      const [mount] = value(await call('list_roots', {}));
+      assert.equal(mount.root, base.toString());
+      const file = { root: mount.root, path: 'example.txt' };
+      const original = '\uFEFFciao\r\n';
+      value(await call('write_file', { ...file, revision: 'new', text: original }));
+      assert.ok(value(await call('list_directory', { root: mount.root, path: '.' })).some(e => e.name === file.path));
+      const read = value(await call('read_file', file));
+      assert.equal(read.text, original);
+      value(await call('write_file', { ...file, revision: read.revision, text: 'updated' }));
+      assert.equal(fs.readFileSync(path.join(root, 'www', file.path), 'utf8'), 'updated');
+      assert.ok((await call('write_file', { ...file, revision: read.revision, text: 'stale' })).isError);
+      assert.ok((await call('write_file', { ...file, revision: 'new', text: 'overwrite' })).isError);
+      assert.ok((await call('read_file', { ...file, path: '../example.txt' })).isError);
+      assert.ok((await call('read_file', { ...file, root: 'file:///' })).isError);
+      assert.equal(fs.readFileSync(path.join(root, 'www', file.path), 'utf8'), 'updated');
+    } finally {
+      await client.close();
+      await vscode.commands.executeCommand('remotefs.disconnectClaude');
+    }
+  });
+}
+
 test('settings change closes the connection and the new config is used', async () => {
   const cfg = vscode.workspace.getConfiguration('remotefs');
   const remote = { ...cfg.get('remote') };

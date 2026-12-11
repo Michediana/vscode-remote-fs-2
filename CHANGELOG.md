@@ -1,3 +1,6 @@
+## 0.4.0 - 2026-12-11
+* Claude Code can browse mounted FTP, FTPS and SFTP folders and read, create and edit UTF-8 files directly on the server through MCP.
+
 ## 0.3.2 - 2026-11-17
 * Search in the list of connections: magnifier button in the title bar of the Remote FS 2 view (and command `Remote FS 2: Search Connections`) opens the search field of the list, which finds the connections while typing and hides the connections that do not match.
 

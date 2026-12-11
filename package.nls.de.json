@@ -1,4 +1,6 @@
 {
+  "command.connectClaude": "Claude Code mit Arbeitsbereich verbinden",
+  "command.disconnectClaude": "Claude Code vom Arbeitsbereich trennen",
   "description": "Mit Dateien auf SFTP/FTP-Servern arbeiten, als wären sie lokal – mit einer Oberfläche zur Verbindungsverwaltung.",
   "capabilities.untrusted": "In den Arbeitsbereichseinstellungen definierte Verbindungen werden in nicht vertrauenswürdigen Arbeitsbereichen ignoriert.",
   "view.connections": "Verbindungen",

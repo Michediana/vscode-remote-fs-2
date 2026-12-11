@@ -115,9 +115,19 @@ Connections live in the `remotefs.remote` setting (user settings by default, wor
 
 On import you choose which connections to load, what to do with names that already exist (overwrite, keep both, skip) and whether to save them in user or workspace settings. Imported passwords go to the OS keychain, never to `settings.json`. A `privateKeyPath` that does not exist on the importing computer is reported, so it can be changed.
 
+## Claude Code on a virtual mount
+
+1. Mount an FTP, FTPS or SFTP folder in a trusted, local VS Code window. Install Claude Code and make `node` available on its PATH.
+2. Run **Remote FS 2: Connect Claude Code to Workspace** once for that workspace. This registers a workspace-specific MCP server in Claude Code’s user configuration. Reopening the same workspace starts its bridge automatically.
+3. Open a new Claude Code chat. Ask “Use Remote FS 2 to list the mounted folders, read `src/config.ts`, and make this change.” If several workspaces are connected, specify the server name shown by the command. Claude’s MCP permission prompts apply.
+
+`list_roots` and `list_directory` navigate the live mounts. `read_file` returns the UTF-8 text and a revision. `write_file` uses that revision to check for changes before uploading, or `new` to create a file in an existing folder. Save any pending editor changes first. Uploads go directly to the server. An external writer can still change a file between the revision check and the upload.
+
+The extension uses a local socket. Claude’s user-level registration is visible to other Claude sessions on the same machine while this workspace is open. Run **Remote FS 2: Disconnect Claude Code from Workspace** to stop access and remove its registration. Only connection metadata and a small launcher are stored locally.
+
 ## Local mirror (AI agents, terminal, git)
 
-`sftp://` / `ftp://` workspace folders exist only inside VS Code: AI agents and anything else that reads the disk or runs shell commands cannot see them. A **local mirror** solves this: the remote folder is mirrored to a normal local folder, **downloaded on demand**, and every change made there — by you, by an AI agent, by a script — is uploaded to the server automatically.
+`sftp://` / `ftp://` workspace folders exist only inside VS Code: tools that require ordinary filesystem paths cannot see them. A **local mirror** solves this: the remote folder is mirrored to a normal local folder, **downloaded on demand**, and every change made there — by you, by an AI agent, by a script — is uploaded to the server automatically.
 
 1. Right-click a connection or a folder in the **Remote FS 2** view (or an `ftp://`/`sftp://` folder in the Explorer) → **Open Local Mirror (for AI agents)**.
 2. Choose where to keep it (default `~/RemoteFS/<connection>/<path>`). Only the top folder is downloaded: it takes seconds even for big projects (PrestaShop, WordPress, Magento…).
